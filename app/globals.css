@@ -475,6 +475,14 @@ h2 {
   color: var(--cream);
 }
 
+.scard .sdesc {
+  font-size: 14.5px;
+  line-height: 2;
+  color: #b9b3a5;
+  margin: 0;
+  max-width: 34em;
+}
+
 .slot {
   height: 84px;
   border: 1.3px dashed rgba(212, 175, 55, 0.34);
