@@ -44,6 +44,15 @@ function buildWhatsAppText(data: QuoteForm) {
   return lines.join("\n");
 }
 
+const CONTACT_SLOTS: { l: string; p: string; href?: string }[] = [
+  {
+    l: "العنوان",
+    p: "وراق الحضر، إمبابة، الجيزة",
+    href: "https://maps.app.goo.gl/oVBdQikybcZMcs3m6",
+  },
+  { l: "مواعيد العمل", p: "مكان المواعيد — لسه مش مكتوبة" },
+];
+
 export default function HomePage() {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -375,14 +384,11 @@ export default function HomePage() {
               </h2>
             </div>
             <div className="sec-note">
-              العنوان ومواعيد العمل ناقصين، فسبتهم فاضيين بدل ما أخترعهم.
+              مواعيد العمل لسه ناقصة، فسبتها فاضية بدل ما أخترعها.
             </div>
           </div>
           <div className="cgrid">
-            {[
-              { l: "العنوان", p: "مكان العنوان — لسه مش مكتوب" },
-              { l: "مواعيد العمل", p: "مكان المواعيد — لسه مش مكتوبة" },
-            ].map((c, i) => (
+            {CONTACT_SLOTS.map((c, i) => (
               <div
                 className="cslot"
                 key={c.l}
@@ -390,7 +396,15 @@ export default function HomePage() {
                 style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
               >
                 <div className="lbl">{c.l}</div>
-                <div className="ph">{c.p}</div>
+                <div className="ph">
+                  {c.href ? (
+                    <a href={c.href} target="_blank" rel="noopener noreferrer">
+                      {c.p}
+                    </a>
+                  ) : (
+                    c.p
+                  )}
+                </div>
               </div>
             ))}
           </div>
