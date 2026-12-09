@@ -15,6 +15,35 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
+const WA_NUMBER = "201208197770";
+
+const SERVICE_LABELS: Record<string, string> = {
+  KITCHEN: "مطابخ ألومنيوم",
+  WINDOW: "شبابيك ألومنيوم",
+  DOOR: "أبواب ألومنيوم",
+  MAINTENANCE: "صيانة",
+};
+
+type QuoteForm = {
+  fullName: string;
+  phone: string;
+  location: string;
+  serviceType: string;
+  description: string;
+};
+
+function buildWhatsAppText(data: QuoteForm) {
+  const lines = [
+    "طلب عرض سعر جديد من الموقع",
+    `الاسم: ${data.fullName.trim()}`,
+    `الهاتف: ${data.phone.trim()}`,
+    `نوع الخدمة: ${SERVICE_LABELS[data.serviceType] ?? data.serviceType}`,
+  ];
+  if (data.location.trim()) lines.push(`الموقع: ${data.location.trim()}`);
+  lines.push(`التفاصيل: ${data.description.trim()}`);
+  return lines.join("\n");
+}
+
 export default function HomePage() {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -25,6 +54,8 @@ export default function HomePage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [waHref, setWaHref] = useState("");
 
   useEffect(() => {
     const items = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
@@ -53,19 +84,48 @@ export default function HomePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setIsSubmitting(true);
+    setSaveError(false);
+    setWaHref("");
+
+    // Open the tab now, inside the submit gesture, so the browser does not
+    // treat the later navigation as a blocked popup.
+    const waTab = typeof window !== "undefined" ? window.open("", "_blank") : null;
+    if (waTab) {
+      try {
+        waTab.document.write(
+          '<!doctype html><meta charset="utf-8"><title>واتساب</title><body style="font-family:system-ui;background:#1a1a1a;color:#f3efe6;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">جاري تجهيز رسالة واتساب…</body>'
+        );
+      } catch {
+        // a blank tab is fine without the placeholder
+      }
+    }
+
+    const href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(buildWhatsAppText(formData))}`;
+
     try {
       const res = await fetch("/api/quotes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      if (res.ok) setSuccess(true);
+      if (res.ok) {
+        setSuccess(true);
+      } else {
+        setSaveError(true);
+      }
     } catch (error) {
       console.error(error);
-    } finally {
-      setIsSubmitting(false);
+      setSaveError(true);
     }
+
+    setWaHref(href);
+    if (waTab && !waTab.closed) {
+      waTab.location.href = href;
+    }
+    setIsSubmitting(false);
   };
 
   return (
@@ -111,7 +171,7 @@ export default function HomePage() {
                 </span>
                 اطلب عرض سعر
               </a>
-              <a href="https://wa.me/201000000000" className="btn btn-ghost">
+              <a href="https://wa.me/201208197770" className="btn btn-ghost">
                 <span className="wa-ring">
                   <WhatsAppIcon />
                 </span>
@@ -212,13 +272,12 @@ export default function HomePage() {
             </div>
             <div className="qalt">
               <div className="lbl">أو</div>
-              <a href="https://wa.me/201000000000" className="btn btn-ghost">
+              <a href="https://wa.me/201208197770" className="btn btn-ghost">
                 <span className="wa-ring">
                   <WhatsAppIcon />
                 </span>
                 <span className="label">واتساب</span>
               </a>
-              <div className="num">الرقم الحالي على الموقع لسه مؤقت: 201000000000</div>
             </div>
           </div>
 
@@ -228,7 +287,14 @@ export default function HomePage() {
             style={{ "--d": "120ms" } as React.CSSProperties}
           >
             {success ? (
-              <div className="success">تم استلام طلبك بنجاح. سيتواصل معك فريقنا قريباً.</div>
+              <div className="success">
+                تم استلام طلبك بنجاح. سيتواصل معك فريقنا قريباً.
+                {waHref ? (
+                  <a className="wa-fallback" href={waHref} target="_blank" rel="noopener noreferrer">
+                    لو صفحة واتساب مفتحتش، اضغط هنا لإرسال الطلب
+                  </a>
+                ) : null}
+              </div>
             ) : (
               <form onSubmit={handleSubmit}>
                 <div className="field">
@@ -283,6 +349,16 @@ export default function HomePage() {
                     <ArrowIcon />
                   </span>
                 </button>
+                {saveError ? (
+                  <p className="formerr">
+                    حصلت مشكلة وإحنا بنحفظ الطلب، لكن التفاصيل كلها جاهزة في رسالة واتساب.
+                    {waHref ? (
+                      <a className="wa-fallback" href={waHref} target="_blank" rel="noopener noreferrer">
+                        افتح واتساب
+                      </a>
+                    ) : null}
+                  </p>
+                ) : null}
               </form>
             )}
           </div>
@@ -322,9 +398,8 @@ export default function HomePage() {
           <div className="wa-band" data-reveal>
             <div className="t">
               تحب تكلمنا على واتساب؟
-              <small>الرقم الحالي على الموقع لسه مؤقت: 201000000000</small>
             </div>
-            <a href="https://wa.me/201000000000" className="btn-dark">
+            <a href="https://wa.me/201208197770" className="btn-dark">
               <span className="disc">
                 <WhatsAppIcon />
               </span>
@@ -343,6 +418,10 @@ export default function HomePage() {
               <a href="#quote">طلب تسعير</a>
               <a href="#contact">اتصل بنا</a>
             </nav>
+          </div>
+          <div className="fcontact">
+            <span className="lbl">البريد الإلكتروني</span>
+            <a className="ph" href="mailto:ym6642909@gmail.com">ym6642909@gmail.com</a>
           </div>
           <div className="fnote">
             تصميم وتصنيع المطابخ، الشبابيك، والأبواب بأعلى معايير الجودة
