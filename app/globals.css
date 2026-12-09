@@ -684,7 +684,7 @@ h2 {
 /* ---------- contact ---------- */
 .cgrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 
@@ -787,11 +787,12 @@ h2 {
 
 .fcontact {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 22px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 26px;
   font-size: 13.5px;
+  line-height: 1.6;
 }
 
 .fcontact .lbl {
