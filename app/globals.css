@@ -543,12 +543,6 @@ h2 {
   padding: 6px 2px;
 }
 
-.qalt .num {
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-top: 16px;
-}
-
 .formcard {
   background: var(--panel2);
   border: 1px solid rgba(212, 175, 55, 0.3);
@@ -656,6 +650,37 @@ h2 {
   line-height: 1.9;
 }
 
+.success .wa-fallback {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+  padding-bottom: 2px;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.success .wa-fallback:hover {
+  color: #e8ce7c;
+}
+
+.formerr {
+  margin-top: 16px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: #e8b6a6;
+}
+
+.formerr .wa-fallback {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+}
+
 /* ---------- contact ---------- */
 .cgrid {
   display: grid;
@@ -698,14 +723,6 @@ h2 {
 .wa-band .t {
   font-size: 19px;
   font-weight: 900;
-}
-
-.wa-band .t small {
-  display: block;
-  font-weight: 500;
-  font-size: 13px;
-  color: #4a3c12;
-  margin-top: 6px;
 }
 
 .btn-dark {
@@ -766,6 +783,33 @@ h2 {
   gap: 26px;
   font-size: 14px;
   color: #b4aea1;
+}
+
+.fcontact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  font-size: 13.5px;
+}
+
+.fcontact .lbl {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.fcontact .ph {
+  color: #b4aea1;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.35);
+  padding-bottom: 3px;
+  text-decoration: none;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.fcontact a.ph:hover {
+  color: var(--gold);
+  border-color: var(--gold);
 }
 
 .fnote {
